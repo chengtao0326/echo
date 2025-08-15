@@ -1,0 +1,43 @@
+// 默认配置
+const getMainDomain = (url = location.host) => {
+  const parts = url.split('.')
+  if (parts.length >= 2) {
+    url = parts.slice(-2).join('.')
+  }
+  return url
+}
+/**
+ * 加载配置
+ */
+export const loadAppConfig = () => {
+  window.__config = {
+    // _BASE_API:
+    //   process.env.VUE_APP_BASE_API || `http://adminapi.${getMainDomain()}`,
+    // _BASE_WSS:
+    //   process.env.VUE_APP_BASE_WSS || `ws://adminapi.${getMainDomain()}`
+    _BASE_API:
+      process.env.VUE_APP_BASE_API || `https://admin.xmex.cc/admin`,
+    _BASE_WSS:
+      process.env.VUE_APP_BASE_WSS || `wss://admin.xmex.cc/admin`
+  }
+
+  for (const key in process.env) {
+    if (
+      Object.hasOwnProperty.call(process.env, key) &&
+      key.indexOf('VUE') > -1
+    ) {
+      const tempKey = key.replace('VUE', '')
+      window.__config[tempKey] = process.env[key]
+    }
+  }
+  window.__config = __config
+  if (__config._USER_NODE_ENV === 'production') {
+    Object.freeze(window.__config)
+    Object.defineProperty(window, '__config', {
+      configurable: false,
+      writable: false,
+      enumerable: false
+    })
+  }
+}
+loadAppConfig()
